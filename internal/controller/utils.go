@@ -1618,6 +1618,8 @@ func ExtractIngressClass(obj client.Object) string {
 		return v.Spec.IngressClassName
 	case *apiv2.ApisixGlobalRule:
 		return v.Spec.IngressClassName
+	case *apiv2.ApisixConsumerGroup:
+		return v.Spec.IngressClassName
 	default:
 		panic(fmt.Errorf("unhandled object type %T for extracting ingress class", obj))
 	}
