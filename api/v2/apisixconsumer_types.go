@@ -28,6 +28,10 @@ type ApisixConsumerSpec struct {
 	// The controller uses this field to decide whether the resource should be managed.
 	IngressClassName string `json:"ingressClassName,omitempty" yaml:"ingressClassName,omitempty"`
 
+	// GroupID is the name of the ApisixConsumerGroup this consumer belongs to.
+	// +optional
+	GroupID string `json:"groupId,omitempty" yaml:"groupId,omitempty"`
+
 	// AuthParameter defines the authentication credentials and configuration for this consumer.
 	AuthParameter ApisixConsumerAuthParameter `json:"authParameter" yaml:"authParameter"`
 }

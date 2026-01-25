@@ -97,6 +97,10 @@ func (t *Translator) TranslateApisixConsumer(tctx *provider.TranslateContext, ac
 	consumer := &adctypes.Consumer{
 		Username: username,
 	}
+	// Add GroupID if specified
+	if ac.Spec.GroupID != "" {
+		consumer.GroupID = adctypes.ComposeConsumerName(ac.Namespace, ac.Spec.GroupID)
+	}
 	consumer.Plugins = plugins
 	consumer.Labels = label.GenLabel(ac)
 	result.Consumers = append(result.Consumers, consumer)

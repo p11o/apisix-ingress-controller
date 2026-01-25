@@ -98,6 +98,7 @@ type Consumer struct {
 	Metadata `json:",inline" yaml:",inline"`
 
 	Credentials []Credential `json:"credentials,omitempty" yaml:"credentials,omitempty"`
+	GroupID     string       `json:"group_id,omitempty" yaml:"group_id,omitempty"`
 	Plugins     Plugins      `json:"plugins,omitempty" yaml:"plugins,omitempty"`
 	Username    string       `json:"username" yaml:"username"`
 }

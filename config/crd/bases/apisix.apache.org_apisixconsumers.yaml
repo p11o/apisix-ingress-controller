@@ -307,6 +307,10 @@ spec:
                         type: object
                     type: object
                 type: object
+              groupId:
+                description: GroupID is the name of the ApisixConsumerGroup this consumer
+                  belongs to.
+                type: string
               ingressClassName:
                 description: |-
                   IngressClassName is the name of an IngressClass cluster resource.
