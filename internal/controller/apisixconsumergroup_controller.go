@@ -80,15 +80,16 @@ func (r *ApisixConsumerGroupReconciler) Reconcile(ctx context.Context, req ctrl.
 		ingressClass *networkingv1.IngressClass
 		err          error
 	)
+	defer func() { r.updateStatus(acg, err) }()
 
 	// Check IngressClassName match
 	if ingressClass, err = r.findMatchingIngressClass(tctx, acg); err != nil {
-		r.Log.V(1).Info("no matching IngressClass available",
+		r.Log.Info("no matching IngressClass available",
 			"ingressClassName", acg.Spec.IngressClassName,
 			"error", err.Error())
 		return ctrl.Result{}, nil
 	}
-	defer func() { r.updateStatus(acg, err) }()
+	r.Log.Info("Found matching IngressClass", "name", ingressClass.Name, "controller", ingressClass.Spec.Controller)
 
 	if err = ProcessIngressClassParameters(tctx, r.Client, r.Log, acg, ingressClass); err != nil {
 		r.Log.Error(err, "failed to process IngressClass parameters", "ingressClass", ingressClass.Name)

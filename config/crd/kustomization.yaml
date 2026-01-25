@@ -8,6 +8,7 @@ resources:
 - bases/apisix.apache.org_backendtrafficpolicies.yaml
 - bases/apisix.apache.org_httproutepolicies.yaml
 - bases/apisix.apache.org_apisixroutes.yaml
+- bases/apisix.apache.org_apisixconsumergroups.yaml
 - bases/apisix.apache.org_apisixconsumers.yaml
 - bases/apisix.apache.org_apisixglobalrules.yaml
 - bases/apisix.apache.org_apisixtlses.yaml

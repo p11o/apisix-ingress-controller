@@ -230,6 +230,12 @@ func statusEqual(a, b any, opts ...cmp.Option) bool {
 			return false
 		}
 		statusA, statusB = a.Status, b.Status
+	case *v2.ApisixConsumerGroup:
+		b, ok := b.(*v2.ApisixConsumerGroup)
+		if !ok {
+			return false
+		}
+		statusA, statusB = a.Status, b.Status
 	case *v1alpha1.HTTPRoutePolicy:
 		b, ok := b.(*v1alpha1.HTTPRoutePolicy)
 		if !ok {

@@ -91,6 +91,7 @@ rules:
 - apiGroups:
   - apisix.apache.org
   resources:
+  - apisixconsumergroups
   - apisixconsumers
   - apisixglobalrules
   - apisixpluginconfigs
@@ -109,6 +110,7 @@ rules:
 - apiGroups:
   - apisix.apache.org
   resources:
+  - apisixconsumergroups/status
   - apisixconsumers/status
   - apisixglobalrules/status
   - apisixpluginconfigs/status

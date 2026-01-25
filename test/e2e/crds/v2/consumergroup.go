@@ -29,12 +29,14 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 
 	apiv2 "github.com/apache/apisix-ingress-controller/api/v2"
+	"github.com/apache/apisix-ingress-controller/test/e2e/framework"
 	"github.com/apache/apisix-ingress-controller/test/e2e/scaffold"
 )
 
-var _ = Describe("Test ApisixConsumerGroup", Label("apisix.apache.org", "v2", "apisixconsumergroup"), func() {
+var _ = Describe("Test ApisixConsumerGroup", Label("apisix.apache.org", "v2", "apisixconsumergroup", "traditional"), func() {
 	var (
-		s = scaffold.NewDefaultScaffold()
+		s       = scaffold.NewDefaultScaffold()
+		applier = framework.NewApplier(s.GinkgoT, s.K8sClient, s.CreateResourceFromString)
 	)
 
 	BeforeEach(func() {
@@ -164,6 +166,19 @@ spec:
 
 	Context("Test IngressClass Matching", func() {
 		It("should not ignore ApisixConsumerGroup with empty IngressClassName when IngressClass is default", func() {
+			// 1. Mark IngressClass as default
+			icName := s.Namespace()
+			_, err := s.RunKubectlAndGetOutput("annotate", "ingressclass", icName, "ingressclass.kubernetes.io/is-default-class=true", "--overwrite")
+			Expect(err).NotTo(HaveOccurred(), "marking IngressClass as default")
+
+			// Note: We don't need to cleanup the annotation because the namespace
+			// (including the IngressClass) will be deleted in AfterEach.
+			// Removing the annotation during the test would trigger a re-reconciliation
+			// that could race with status updates.
+
+			// Give controller some time to sync invalidation
+			time.Sleep(2 * time.Second)
+
 			// Based on `listApisixConsumerGroupForIngressClass` logic:
 			// return (IsDefaultIngressClass(ingressClass) && acg.Spec.IngressClassName == "") || acg.Spec.IngressClassName == ingressClass.Name
 
@@ -176,25 +191,8 @@ spec:
   ingressClassName: ""
   desc: "test-default-class"
 `
-			err := s.CreateResourceFromString(spec)
-			Expect(err).NotTo(HaveOccurred(), "creating ApisixConsumerGroup")
-
-			Eventually(func() bool {
-				cg := &apiv2.ApisixConsumerGroup{}
-				err := s.K8sClient.Get(context.TODO(), types.NamespacedName{
-					Namespace: s.Namespace(),
-					Name:      "default-class-group",
-				}, cg)
-				if err != nil {
-					return false
-				}
-				for _, cond := range cg.Status.Conditions {
-					if cond.Type == "Accepted" && cond.Status == metav1.ConditionTrue {
-						return true
-					}
-				}
-				return false
-			}, 30*time.Second, 1*time.Second).Should(BeTrue(), "ApisixConsumerGroup with empty IngressClassName should be accepted by default controller")
+			By("apply ApisixConsumerGroup")
+			applier.MustApplyAPIv2(types.NamespacedName{Namespace: s.Namespace(), Name: "default-class-group"}, &apiv2.ApisixConsumerGroup{}, spec)
 		})
 
 		It("should ignore ApisixConsumerGroup with non-matching IngressClassName", func() {
