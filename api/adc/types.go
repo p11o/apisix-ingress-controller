@@ -36,6 +36,7 @@ const (
 	TypeSSL            = "ssl"
 	TypeGlobalRule     = "global_rule"
 	TypePluginMetadata = "plugin_metadata"
+	TypeConsumerGroup  = "consumer_group"
 )
 
 type Object interface {

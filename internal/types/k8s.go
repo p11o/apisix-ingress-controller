@@ -59,6 +59,7 @@ const (
 	KindConsumer             = "Consumer"
 	KindPluginConfig         = "PluginConfig"
 	KindApisixUpstream       = "ApisixUpstream"
+	KindApisixConsumerGroup  = "ApisixConsumerGroup"
 )
 
 const (
@@ -116,6 +117,8 @@ func KindOf(obj any) string {
 		return KindConsumer
 	case *v1alpha1.PluginConfig:
 		return KindPluginConfig
+	case *v2.ApisixConsumerGroup:
+		return KindApisixConsumerGroup
 	default:
 		return "Unknown"
 	}
@@ -199,6 +202,12 @@ func GvkOf(obj any) schema.GroupVersionKind {
 			Group:   "apisix.apache.org",
 			Version: "v1alpha1",
 			Kind:    KindPluginConfig,
+		}
+	case *v2.ApisixConsumerGroup:
+		return schema.GroupVersionKind{
+			Group:   "apisix.apache.org",
+			Version: "v2",
+			Kind:    KindApisixConsumerGroup,
 		}
 	default:
 		return schema.GroupVersionKind{}

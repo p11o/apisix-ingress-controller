@@ -264,6 +264,14 @@ func setupAPIv2Controllers(ctx context.Context, mgr manager.Manager, pro provide
 			Updater:  updater,
 			Readier:  readier,
 		},
+		&apiv2.ApisixConsumerGroup{}: &controller.ApisixConsumerGroupReconciler{
+			Client:   mgr.GetClient(),
+			Scheme:   mgr.GetScheme(),
+			Log:      ctrl.LoggerFrom(ctx).WithName("controllers").WithName(types.KindApisixConsumerGroup),
+			Provider: pro,
+			Updater:  updater,
+			Readier:  readier,
+		},
 		&apiv2.ApisixPluginConfig{}: &controller.ApisixPluginConfigReconciler{
 			Client:  mgr.GetClient(),
 			Scheme:  mgr.GetScheme(),
@@ -344,6 +352,7 @@ func registerAPIv2ForReadiness(
 		&apiv2.ApisixPluginConfig{},
 		&apiv2.ApisixTls{},
 		&apiv2.ApisixConsumer{},
+		&apiv2.ApisixConsumerGroup{},
 		&apiv2.ApisixUpstream{},
 	} {
 		gvk := types.GvkOf(resource)

@@ -148,6 +148,9 @@ func (d *apisixProvider) Update(ctx context.Context, tctx *provider.TranslateCon
 	case *apiv2.ApisixConsumer:
 		result, err = d.translator.TranslateApisixConsumer(tctx, t.DeepCopy())
 		resourceTypes = append(resourceTypes, adctypes.TypeConsumer)
+	case *apiv2.ApisixConsumerGroup:
+		result, err = d.translator.TranslateApisixConsumerGroup(tctx, t.DeepCopy())
+		resourceTypes = append(resourceTypes, adctypes.TypeConsumerGroup)
 	case *v1alpha1.GatewayProxy:
 		return d.updateConfigForGatewayProxy(tctx, t)
 	}
@@ -181,6 +184,7 @@ func (d *apisixProvider) Update(ctx context.Context, tctx *provider.TranslateCon
 			Services:       result.Services,
 			SSLs:           result.SSL,
 			Consumers:      result.Consumers,
+			ConsumerGroups: result.ConsumerGroups,
 		},
 	}
 	d.log.V(1).Info("updating config", "task", task)
@@ -215,6 +219,9 @@ func (d *apisixProvider) Delete(ctx context.Context, obj client.Object) error {
 		labels = label.GenLabel(obj)
 	case *apiv2.ApisixConsumer:
 		resourceTypes = append(resourceTypes, adctypes.TypeConsumer)
+		labels = label.GenLabel(obj)
+	case *apiv2.ApisixConsumerGroup:
+		resourceTypes = append(resourceTypes, adctypes.TypeConsumerGroup)
 		labels = label.GenLabel(obj)
 	}
 	nnk := utils.NamespacedNameKind(obj)
