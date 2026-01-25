@@ -36,6 +36,8 @@ var _ = Describe("Test ApisixConsumerGroup Standalone", Label("apisix.apache.org
 	var (
 		s       = scaffold.NewDefaultScaffold()
 		applier = framework.NewApplier(s.GinkgoT, s.K8sClient, s.CreateResourceFromString)
+
+		resources *scaffold.GatewayResources
 	)
 
 	var gatewayProxyStandaloneYaml = `
@@ -58,13 +60,13 @@ spec:
 `
 
 	BeforeEach(func() {
-		By("create additional gateway with standalone mode")
 		gateway, svc, err := s.Deployer.CreateAdditionalGatewayWithOptions("standalone-cg", scaffold.DeployDataplaneOptions{
 			ProviderType: framework.ProviderTypeAPISIXStandalone,
 		})
 		Expect(err).NotTo(HaveOccurred(), "creating Additional Gateway")
 
-		resources, exists := s.GetAdditionalGateway(gateway)
+		var exists bool
+		resources, exists = s.GetAdditionalGateway(gateway)
 		Expect(exists).To(BeTrue(), "additional gateway group should exist")
 
 		By("create GatewayProxy for standalone mode")
@@ -118,7 +120,7 @@ spec:
 
 		It("should create and delete ApisixConsumerGroup correctly in standalone mode", func() {
 			By("1. Create ApisixConsumerGroup")
-			applier.MustApplyAPIv2(types.NamespacedName{Namespace: s.Namespace(), Name: "test-consumer-group-standalone"}, &apiv2.ApisixConsumerGroup{}, fmt.Sprintf(consumerGroupSpec, s.Namespace()))
+			applier.MustApplyAPIv2(types.NamespacedName{Namespace: s.Namespace(), Name: "test-consumer-group-standalone"}, &apiv2.ApisixConsumerGroup{}, fmt.Sprintf(consumerGroupSpec, resources.Namespace))
 
 			By("3. Delete ApisixConsumerGroup")
 			err := s.DeleteResourceFromString(fmt.Sprintf(consumerGroupSpec, s.Namespace()))
@@ -138,7 +140,7 @@ spec:
 
 		It("should update ApisixConsumerGroup correctly in standalone mode", func() {
 			By("1. Create ApisixConsumerGroup")
-			applier.MustApplyAPIv2(types.NamespacedName{Namespace: s.Namespace(), Name: "test-consumer-group-standalone"}, &apiv2.ApisixConsumerGroup{}, fmt.Sprintf(consumerGroupSpec, s.Namespace()))
+			applier.MustApplyAPIv2(types.NamespacedName{Namespace: s.Namespace(), Name: "test-consumer-group-standalone"}, &apiv2.ApisixConsumerGroup{}, fmt.Sprintf(consumerGroupSpec, resources.Namespace))
 
 			By("2. Update ApisixConsumerGroup (change description)")
 			updatedSpec := `
@@ -158,7 +160,7 @@ spec:
       rejected_code: 503
       key: remote_addr
 `
-			applier.MustApplyAPIv2(types.NamespacedName{Namespace: s.Namespace(), Name: "test-consumer-group-standalone"}, &apiv2.ApisixConsumerGroup{}, fmt.Sprintf(updatedSpec, s.Namespace()))
+			applier.MustApplyAPIv2(types.NamespacedName{Namespace: s.Namespace(), Name: "test-consumer-group-standalone"}, &apiv2.ApisixConsumerGroup{}, fmt.Sprintf(updatedSpec, resources.Namespace))
 		})
 	})
 })
