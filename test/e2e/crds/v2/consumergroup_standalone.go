@@ -67,7 +67,7 @@ kind: IngressClass
 metadata:
   name: %s
 spec:
-  controller: apisix.apache.org/apisix-ingress-controller
+  controller: %s
   parameters:
     apiGroup: apisix.apache.org
     kind: GatewayProxy
@@ -87,7 +87,7 @@ spec:
 		Expect(exists).To(BeTrue(), "additional gateway group should exist")
 
 		By("create IngressClass for standalone mode")
-		err = s.CreateResourceFromStringWithNamespace(fmt.Sprintf(ingressClassStandaloneYaml, resources.Namespace, resources.Namespace), "")
+		err = s.CreateResourceFromStringWithNamespace(fmt.Sprintf(ingressClassStandaloneYaml, resources.Namespace, s.GetControllerName(), resources.Namespace), "")
 		Expect(err).NotTo(HaveOccurred(), "creating IngressClass")
 		time.Sleep(5 * time.Second)
 
@@ -272,7 +272,7 @@ spec:
     keyAuth:
       value:
         key: test-key-standalone
-  consumerGroupName: test-cg-standalone
+  groupId: test-cg-standalone
 `
 			applier.MustApplyAPIv2(types.NamespacedName{Namespace: s.Namespace(), Name: "test-consumer-standalone"}, &apiv2.ApisixConsumer{}, fmt.Sprintf(consumerSpec, resources.Namespace))
 
