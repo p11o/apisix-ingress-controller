@@ -26,6 +26,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
+	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
@@ -87,9 +88,15 @@ spec:
 		Expect(exists).To(BeTrue(), "additional gateway group should exist")
 
 		By("create IngressClass for standalone mode")
-		err = s.CreateResourceFromStringWithNamespace(fmt.Sprintf(ingressClassStandaloneYaml, resources.Namespace, s.GetControllerName(), resources.Namespace), "")
+		ingressClassName := resources.Namespace
+		err = s.CreateResourceFromStringWithNamespace(fmt.Sprintf(ingressClassStandaloneYaml, ingressClassName, s.GetControllerName(), resources.Namespace), "")
 		Expect(err).NotTo(HaveOccurred(), "creating IngressClass")
-		time.Sleep(5 * time.Second)
+
+		By("wait for IngressClass to be visible to controller")
+		Eventually(func() error {
+			ic := &networkingv1.IngressClass{}
+			return s.K8sClient.Get(context.TODO(), types.NamespacedName{Name: ingressClassName}, ic)
+		}, 30*time.Second, 1*time.Second).Should(Succeed(), "waiting for IngressClass to be available")
 
 		By("create GatewayProxy for standalone mode")
 		err = s.CreateResourceFromStringWithNamespace(
@@ -97,25 +104,6 @@ spec:
 			resources.Namespace,
 		)
 		Expect(err).NotTo(HaveOccurred(), "creating GatewayProxy")
-		time.Sleep(5 * time.Second)
-
-		By("create IngressClass for standalone mode")
-		ingressClassYaml := fmt.Sprintf(`
-apiVersion: networking.k8s.io/v1
-kind: IngressClass
-metadata:
-  name: %s
-spec:
-  controller: %s
-  parameters:
-    apiGroup: "apisix.apache.org"
-    kind: "GatewayProxy"
-    name: "apisix-proxy-config"
-    namespace: %s
-    scope: Namespace
-`, resources.Namespace, s.GetControllerName(), resources.Namespace)
-		err = s.CreateResourceFromStringWithNamespace(ingressClassYaml, "")
-		Expect(err).NotTo(HaveOccurred(), "creating IngressClass")
 		time.Sleep(5 * time.Second)
 	})
 
