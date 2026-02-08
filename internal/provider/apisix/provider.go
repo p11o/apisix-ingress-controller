@@ -187,6 +187,7 @@ func (d *apisixProvider) Update(ctx context.Context, tctx *provider.TranslateCon
 			ConsumerGroups: result.ConsumerGroups,
 		},
 	}
+	d.log.Info("updating config", "task", task, "consumer_groups_count", len(result.ConsumerGroups))
 	d.log.V(1).Info("updating config", "task", task)
 
 	return d.client.UpdateConfig(ctx, task)

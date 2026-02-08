@@ -137,6 +137,21 @@ func (s *Store) Insert(name string, resourceTypes []string, resources *adctypes.
 					return err
 				}
 			}
+		case adctypes.TypeConsumerGroup:
+			cgs, err := targetCache.ListConsumerGroups(selector)
+			if err != nil {
+				return err
+			}
+			for _, cg := range cgs {
+				if err := targetCache.DeleteConsumerGroup(cg); err != nil {
+					return err
+				}
+			}
+			for _, cg := range resources.ConsumerGroups {
+				if err := targetCache.InsertConsumerGroup(cg); err != nil {
+					return err
+				}
+			}
 		case adctypes.TypePluginMetadata:
 			s.pluginMetadataMap[name] = resources.PluginMetadata
 		default:
@@ -200,6 +215,16 @@ func (s *Store) Delete(name string, resourceTypes []string, Labels map[string]st
 					s.log.Error(err, "failed to delete global rule", "global rule", globalRule.ID)
 				}
 			}
+		case adctypes.TypeConsumerGroup:
+			cgs, err := targetCache.ListConsumerGroups(selector)
+			if err != nil {
+				s.log.Error(err, "failed to list consumer groups")
+			}
+			for _, cg := range cgs {
+				if err := targetCache.DeleteConsumerGroup(cg); err != nil {
+					s.log.Error(err, "failed to delete consumer group", "consumer group", cg.Name)
+				}
+			}
 		case adctypes.TypePluginMetadata:
 			delete(s.pluginMetadataMap, name)
 		}
@@ -235,10 +260,35 @@ func (s *Store) GetResources(name string) (*adctypes.Resources, error) {
 		metadata = meta.DeepCopy()
 	}
 	consumers, _ := targetCache.ListConsumers()
+	cgs, _ := targetCache.ListConsumerGroups()
 	services, _ := targetCache.ListServices()
 	ssls, _ := targetCache.ListSSL()
+
+	// Nest consumers into consumer groups
+	cgMap := make(map[string]*adctypes.ConsumerGroup)
+	for _, cg := range cgs {
+		cgMap[cg.ID] = cg
+	}
+	s.log.Info("GetResources: found consumer groups in cache", "count", len(cgs))
+
+	var standaloneConsumers []*adctypes.Consumer
+	for _, c := range consumers {
+		if c.GroupID != "" {
+			if cg, ok := cgMap[c.GroupID]; ok {
+				// We need to create a copy of consumer without GroupID to avoid validation error
+				nestedConsumer := *c
+				nestedConsumer.GroupID = ""
+				cg.Consumers = append(cg.Consumers, nestedConsumer)
+				continue
+			}
+			// If group not found, fallback to standalone
+		}
+		standaloneConsumers = append(standaloneConsumers, c)
+	}
+
 	return &adctypes.Resources{
-		Consumers:      consumers,
+		Consumers:      standaloneConsumers,
+		ConsumerGroups: cgs,
 		Services:       services,
 		SSLs:           ssls,
 		GlobalRules:    globalrule,
@@ -311,6 +361,14 @@ func (s *Store) GetResourceLabel(name, resourceType string, id string) (map[stri
 		}
 		if globalRule != nil {
 			return globalRule.GetLabels(), nil
+		}
+	case adctypes.TypeConsumerGroup:
+		cg, err := targetCache.GetConsumerGroup(id)
+		if err != nil {
+			return nil, err
+		}
+		if cg != nil {
+			return cg.Labels, nil
 		}
 	default:
 		return nil, fmt.Errorf("unknown resource type: %s", resourceType)

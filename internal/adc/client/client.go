@@ -154,6 +154,7 @@ func (c *Client) Update(ctx context.Context, args Task) error {
 }
 
 func (c *Client) UpdateConfig(ctx context.Context, args Task) error {
+	c.log.Info("Client.UpdateConfig called", "resource_types", args.ResourceTypes, "consumer_groups_in_args", len(args.Resources.ConsumerGroups))
 	_, err := c.applyStoreChanges(args, false)
 	return err
 }

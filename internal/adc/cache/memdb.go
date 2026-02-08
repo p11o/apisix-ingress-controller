@@ -57,6 +57,8 @@ func (c *dbCache) Insert(obj any) error {
 		return c.InsertConsumer(t)
 	case *types.GlobalRuleItem:
 		return c.InsertGlobalRule(t)
+	case *types.ConsumerGroup:
+		return c.InsertConsumerGroup(t)
 	default:
 		return errors.New("unsupported type")
 	}
@@ -74,6 +76,8 @@ func (c *dbCache) Delete(obj any) error {
 		return c.DeleteConsumer(t)
 	case *types.GlobalRuleItem:
 		return c.DeleteGlobalRule(t)
+	case *types.ConsumerGroup:
+		return c.DeleteConsumerGroup(t)
 	default:
 		return errors.New("unsupported type")
 	}
@@ -98,6 +102,10 @@ func (c *dbCache) InsertConsumer(consumer *types.Consumer) error {
 
 func (c *dbCache) InsertGlobalRule(globalRule *types.GlobalRuleItem) error {
 	return c.insert(types.TypeGlobalRule, globalRule.DeepCopy())
+}
+
+func (c *dbCache) InsertConsumerGroup(cg *types.ConsumerGroup) error {
+	return c.insert(types.TypeConsumerGroup, cg.DeepCopy())
 }
 
 func (c *dbCache) insert(table string, obj any) error {
@@ -148,6 +156,14 @@ func (c *dbCache) GetGlobalRule(id string) (*types.GlobalRuleItem, error) {
 		return nil, err
 	}
 	return obj.(*types.GlobalRuleItem).DeepCopy(), nil
+}
+
+func (c *dbCache) GetConsumerGroup(id string) (*types.ConsumerGroup, error) {
+	obj, err := c.get(types.TypeConsumerGroup, id)
+	if err != nil {
+		return nil, err
+	}
+	return obj.(*types.ConsumerGroup).DeepCopy(), nil
 }
 
 func (c *dbCache) GetStreamRoute(id string) (*types.StreamRoute, error) {
@@ -234,6 +250,18 @@ func (c *dbCache) ListGlobalRules(opts ...ListOption) ([]*types.GlobalRuleItem, 
 	return globalRules, nil
 }
 
+func (c *dbCache) ListConsumerGroups(opts ...ListOption) ([]*types.ConsumerGroup, error) {
+	raws, err := c.list(types.TypeConsumerGroup, opts...)
+	if err != nil {
+		return nil, err
+	}
+	cgs := make([]*types.ConsumerGroup, 0, len(raws))
+	for _, raw := range raws {
+		cgs = append(cgs, raw.(*types.ConsumerGroup).DeepCopy())
+	}
+	return cgs, nil
+}
+
 func (c *dbCache) list(table string, opts ...ListOption) ([]any, error) {
 	txn := c.db.Txn(false)
 	defer txn.Abort()
@@ -274,6 +302,10 @@ func (c *dbCache) DeleteConsumer(consumer *types.Consumer) error {
 
 func (c *dbCache) DeleteGlobalRule(globalRule *types.GlobalRuleItem) error {
 	return c.delete(types.TypeGlobalRule, globalRule)
+}
+
+func (c *dbCache) DeleteConsumerGroup(cg *types.ConsumerGroup) error {
+	return c.delete(types.TypeConsumerGroup, cg)
 }
 
 func (c *dbCache) delete(table string, obj any) error {

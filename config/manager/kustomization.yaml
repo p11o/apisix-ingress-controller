@@ -5,7 +5,7 @@ kind: Kustomization
 images:
 - name: controller
   newName: apache/apisix-ingress-controller
-  newTag: dev
+  newTag: 0.23.1
 - name: sidecar
   newName: ghcr.io/api7/adc
   newTag: 0.23.1

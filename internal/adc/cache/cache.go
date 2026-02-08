@@ -33,6 +33,8 @@ type Cache interface {
 	InsertConsumer(*types.Consumer) error
 	// InsertGlobalRule adds or updates global rule to cache.
 	InsertGlobalRule(*types.GlobalRuleItem) error
+	// InsertConsumerGroup adds or updates consumer group to cache.
+	InsertConsumerGroup(*types.ConsumerGroup) error
 
 	// GetSSL finds the ssl from cache according to the primary index (id).
 	GetSSL(string) (*types.SSL, error)
@@ -42,6 +44,8 @@ type Cache interface {
 	GetConsumer(string) (*types.Consumer, error)
 	// GetGlobalRule finds the global rule from cache according to the primary index (id).
 	GetGlobalRule(string) (*types.GlobalRuleItem, error)
+	// GetConsumerGroup finds the consumer group from cache according to the primary index (name).
+	GetConsumerGroup(string) (*types.ConsumerGroup, error)
 
 	// DeleteSSL deletes the specified ssl in cache.
 	DeleteSSL(*types.SSL) error
@@ -51,6 +55,8 @@ type Cache interface {
 	DeleteConsumer(*types.Consumer) error
 	// DeleteGlobalRule deletes the specified global rule in cache.
 	DeleteGlobalRule(*types.GlobalRuleItem) error
+	// DeleteConsumerGroup deletes the specified consumer group in cache.
+	DeleteConsumerGroup(*types.ConsumerGroup) error
 
 	// ListSSL lists all ssl objects in cache.
 	ListSSL(...ListOption) ([]*types.SSL, error)
@@ -60,6 +66,8 @@ type Cache interface {
 	ListConsumers(...ListOption) ([]*types.Consumer, error)
 	// ListGlobalRules lists all global rule objects in cache.
 	ListGlobalRules(...ListOption) ([]*types.GlobalRuleItem, error)
+	// ListConsumerGroups lists all consumer group objects in cache.
+	ListConsumerGroups(...ListOption) ([]*types.ConsumerGroup, error)
 }
 
 type ListOption interface {
